@@ -23,13 +23,21 @@ class CertificateMail extends Mailable
 
     public function envelope(): Envelope
     {
-        $roleName = $this->certificate->eventRole?->name ?? 'Event';
+        $this->certificate->loadMissing('eventRole.certificateTemplate');
+
+        $role = $this->certificate->eventRole;
+        $roleName = $role?->name ?? 'Event';
+        $eventTitle = $role?->certificateTemplate?->title ?? config('app.name', 'Event');
         $fromAddress = (string) config('mail.from.address', 'e.certificat3@gmail.com');
         $fromName = (string) config('mail.from.name', config('app.name', 'Sistem E-Sertifikat'));
 
+        $subject = filled($role?->email_subject)
+            ? $this->interpolateVariables((string) $role->email_subject, $roleName, $eventTitle)
+            : "E-Sertifikat {$roleName} - {$this->certificate->certificate_number}";
+
         return new Envelope(
             replyTo: [new Address($fromAddress, $fromName)],
-            subject: "E-Sertifikat {$roleName} - {$this->certificate->certificate_number}",
+            subject: $subject,
         );
     }
 
@@ -37,21 +45,41 @@ class CertificateMail extends Mailable
     {
         $this->certificate->loadMissing('eventRole.certificateTemplate');
 
-        $template = $this->certificate->eventRole?->certificateTemplate;
+        $role = $this->certificate->eventRole;
+        $roleName = $role?->name ?? 'Peserta';
+        $template = $role?->certificateTemplate;
         $eventTitle = $template?->title ?? config('app.name', 'Event');
         $downloadUrl = URL::signedRoute('claim.email-download', ['certificate' => $this->certificate->id]);
         $previewImagePath = $this->ensureEventBannerJpegPath();
+        $customMessage = filled($role?->email_message)
+            ? $this->interpolateVariables((string) $role->email_message, $roleName, $eventTitle)
+            : null;
 
         return new Content(
             view: 'emails.certificate',
             text: 'emails.certificate_text',
             with: [
                 'certificate' => $this->certificate,
-                'roleName' => $this->certificate->eventRole?->name ?? 'Peserta',
+                'roleName' => $roleName,
                 'eventTitle' => $eventTitle,
                 'downloadUrl' => $downloadUrl,
                 'previewImagePath' => $previewImagePath,
+                'customMessage' => $customMessage,
             ],
+        );
+    }
+
+    private function interpolateVariables(string $text, string $roleName, string $eventTitle): string
+    {
+        return str_ireplace(
+            ['{nama}', '{role}', '{nomor}', '{event}'],
+            [
+                (string) $this->certificate->participant_name,
+                $roleName,
+                (string) $this->certificate->certificate_number,
+                $eventTitle,
+            ],
+            $text
         );
     }
 

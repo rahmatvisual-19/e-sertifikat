@@ -1,7 +1,11 @@
 Halo {{ $certificate->participant_name }},
 
+@if (! empty($customMessage))
+{{ $customMessage }}
+@else
 Terima kasih atas partisipasi Anda sebagai {{ $roleName }}.
 E-Sertifikat Anda telah diterbitkan dan terlampir pada email ini dalam format PDF.
+@endif
 
 Nomor Sertifikat: {{ $certificate->certificate_number }}
 

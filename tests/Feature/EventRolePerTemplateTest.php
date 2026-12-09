@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EmailStatus;
+use App\Mail\CertificateMail;
+use App\Models\Certificate;
 use App\Models\CertificateTemplate;
 use App\Models\EventParticipant;
 use App\Models\EventRole;
@@ -95,5 +98,63 @@ class EventRolePerTemplateTest extends TestCase
             ->assertSee('Workshop Fintech 2026')
             ->assertSee('Peserta Fintech')
             ->assertDontSee('Pengurus IAEI');
+    }
+
+    public function test_role_can_have_custom_email_subject_and_message_with_placeholders(): void
+    {
+        $admin = User::factory()->create();
+        $tpl = $this->makeTemplate('Konferensi IAEI 2026');
+
+        $this->actingAs($admin)
+            ->post(route('admin.roles.store'), [
+                'name' => 'Narasumber',
+                'code_prefix' => 'NRS',
+                'certificate_template_id' => $tpl->id,
+                'is_active' => true,
+                'email_subject' => 'Terima Kasih {role} {nama} ({nomor})',
+                'email_message' => "Yth. {nama},\nApresiasi setinggi-tingginya sebagai {role} pada {event} dengan nomor {nomor}.",
+            ])
+            ->assertRedirect(route('admin.roles.index', ['template' => $tpl->id]));
+
+        $role = EventRole::where('code_prefix', 'NRS')->firstOrFail();
+        $this->assertSame('Terima Kasih {role} {nama} ({nomor})', $role->email_subject);
+
+        $certificate = Certificate::create([
+            'event_role_id' => $role->id,
+            'certificate_number' => '001/NRS/EVENT/2026',
+            'participant_name' => 'Dr. Siti Aminah',
+            'participant_email' => 'siti@example.com',
+            'email_status' => EmailStatus::Pending,
+        ]);
+
+        $mailable = new CertificateMail($certificate);
+        $mailable->assertHasSubject('Terima Kasih Narasumber Dr. Siti Aminah (001/NRS/EVENT/2026)');
+        $mailable->assertSeeInHtml('Yth. Dr. Siti Aminah,');
+        $mailable->assertSeeInHtml('Apresiasi setinggi-tingginya sebagai Narasumber pada Konferensi IAEI 2026 dengan nomor 001/NRS/EVENT/2026.');
+        $mailable->assertSeeInText('Apresiasi setinggi-tingginya sebagai Narasumber pada Konferensi IAEI 2026 dengan nomor 001/NRS/EVENT/2026.');
+    }
+
+    public function test_role_without_custom_email_uses_default_subject_and_message(): void
+    {
+        $tpl = $this->makeTemplate('Seminar Ekonomi 2026');
+        $role = EventRole::create([
+            'name' => 'Peserta',
+            'code_prefix' => 'PST',
+            'certificate_template_id' => $tpl->id,
+            'is_active' => true,
+        ]);
+
+        $certificate = Certificate::create([
+            'event_role_id' => $role->id,
+            'certificate_number' => '002/PST/EVENT/2026',
+            'participant_name' => 'Budi Santoso',
+            'participant_email' => 'budi@example.com',
+            'email_status' => EmailStatus::Pending,
+        ]);
+
+        $mailable = new CertificateMail($certificate);
+        $mailable->assertHasSubject('E-Sertifikat Peserta - 002/PST/EVENT/2026');
+        $mailable->assertSeeInHtml('Terima kasih telah menjadi bagian dari');
+        $mailable->assertSeeInHtml('Seminar Ekonomi 2026');
     }
 }

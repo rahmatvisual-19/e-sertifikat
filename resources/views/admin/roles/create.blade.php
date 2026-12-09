@@ -52,6 +52,54 @@
                         <label for="is_active" class="text-sm font-medium text-slate-700">Aktifkan role ini untuk klaim publik</label>
                     </div>
 
+                    <div class="pt-4 border-t border-slate-200 space-y-4">
+                        <div>
+                            <h3 class="text-sm font-semibold text-slate-900">Kustomisasi Pesan Email (Opsional)</h3>
+                            <p class="mt-0.5 text-xs text-slate-500">
+                                Pesan khusus yang akan dikirim ke email peserta dengan role ini. Kosongkan untuk memakai pesan bawaan.
+                            </p>
+                        </div>
+
+                        <div>
+                            <label for="email_subject" class="block text-sm font-medium text-slate-700 mb-1">Subjek Email</label>
+                            <input
+                                id="email_subject"
+                                name="email_subject"
+                                type="text"
+                                maxlength="200"
+                                value="{{ old('email_subject') }}"
+                                placeholder="Default: E-Sertifikat {role} - {nomor}"
+                                class="w-full rounded-lg border-slate-300 shadow-sm focus:border-slate-900 focus:ring-slate-900 text-sm"
+                            >
+                            @error('email_subject')
+                                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <div>
+                            <label for="email_message" class="block text-sm font-medium text-slate-700 mb-1">Isi Pesan Email</label>
+                            <textarea
+                                id="email_message"
+                                name="email_message"
+                                rows="4"
+                                maxlength="3000"
+                                placeholder="Contoh: Terima kasih atas kontribusi Anda sebagai {role} pada kegiatan {event}. Silakan unduh sertifikat Anda melalui tombol di bawah atau lampiran PDF."
+                                class="w-full rounded-lg border-slate-300 shadow-sm focus:border-slate-900 focus:ring-slate-900 text-sm"
+                            >{{ old('email_message') }}</textarea>
+                            <p class="mt-1.5 text-xs text-slate-500 leading-relaxed">
+                                Variabel otomatis yang bisa dipakai:
+                                <button type="button" onclick="insertEmailVar('{nama}')" class="inline-block rounded bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">{nama}</button>
+                                <button type="button" onclick="insertEmailVar('{role}')" class="inline-block rounded bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">{role}</button>
+                                <button type="button" onclick="insertEmailVar('{nomor}')" class="inline-block rounded bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">{nomor}</button>
+                                <button type="button" onclick="insertEmailVar('{event}')" class="inline-block rounded bg-slate-100 hover:bg-slate-200 px-1.5 py-0.5 font-mono text-[11px] text-slate-700">{event}</button>
+                                <span class="text-slate-400">(klik untuk menyisipkan)</span>
+                            </p>
+                            @error('email_message')
+                                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
+
                     <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">
                         <a href="{{ route('admin.roles.index') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</a>
                         <button type="submit" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Simpan Role</button>
@@ -60,4 +108,16 @@
             </div>
         </div>
     </div>
+
+    <script>
+        function insertEmailVar(token) {
+            const el = document.getElementById('email_message');
+            if (!el) return;
+            const start = el.selectionStart ?? el.value.length;
+            const end = el.selectionEnd ?? el.value.length;
+            el.value = el.value.slice(0, start) + token + el.value.slice(end);
+            el.focus();
+            el.setSelectionRange(start + token.length, start + token.length);
+        }
+    </script>
 </x-app-layout>

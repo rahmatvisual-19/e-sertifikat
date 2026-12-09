@@ -18,6 +18,8 @@ class EventRole extends Model
         'last_sequence',
         'certificate_template_id',
         'is_active',
+        'email_subject',
+        'email_message',
     ];
 
     protected function casts(): array

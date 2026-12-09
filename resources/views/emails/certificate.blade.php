@@ -72,7 +72,11 @@
                                 Halo, {{ $certificate->participant_name }}!
                             </h2>
                             <p style="margin:0 0 22px; font-size:14px; line-height:1.65; color:#475569;">
-                                Terima kasih telah menjadi bagian dari <strong style="color:#143d29;">{{ $eventTitle }}</strong> sebagai <strong style="color:#143d29;">{{ $roleName }}</strong>. Kami mengapresiasi partisipasi dan pencapaianmu.
+                                @if (! empty($customMessage))
+                                    {!! nl2br(e($customMessage)) !!}
+                                @else
+                                    Terima kasih telah menjadi bagian dari <strong style="color:#143d29;">{{ $eventTitle }}</strong> sebagai <strong style="color:#143d29;">{{ $roleName }}</strong>. Kami mengapresiasi partisipasi dan pencapaianmu.
+                                @endif
                             </p>
 
                             {{-- Kotak Nomor Sertifikat --}}

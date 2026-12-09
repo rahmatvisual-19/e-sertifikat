@@ -22,11 +22,16 @@ class EventRoleRequest extends FormRequest
             ? preg_replace('/\s+/', ' ', trim($this->name))
             : $this->name;
 
+        $emailSubject = is_string($this->email_subject) ? trim($this->email_subject) : null;
+        $emailMessage = is_string($this->email_message) ? trim($this->email_message) : null;
+
         $this->merge([
             'name' => $name,
             'code_prefix' => $prefix,
             'certificate_template_id' => $this->certificate_template_id ?: null,
             'is_active' => $this->boolean('is_active'),
+            'email_subject' => $emailSubject !== '' ? $emailSubject : null,
+            'email_message' => $emailMessage !== '' ? $emailMessage : null,
         ]);
     }
 
@@ -69,6 +74,8 @@ class EventRoleRequest extends FormRequest
                 Rule::exists('certificate_templates', 'id'),
             ],
             'is_active' => ['required', 'boolean'],
+            'email_subject' => ['nullable', 'string', 'max:200'],
+            'email_message' => ['nullable', 'string', 'max:3000'],
         ];
     }
 
@@ -84,6 +91,8 @@ class EventRoleRequest extends FormRequest
             'code_prefix.regex' => 'Kode prefix harus terdiri dari 2–10 karakter huruf kapital (A–Z) atau angka (0–9).',
             'code_prefix.unique' => 'Kode prefix sudah digunakan oleh role lain pada tujuan sertifikat/template ini.',
             'certificate_template_id.exists' => 'Template sertifikat yang dipilih tidak valid.',
+            'email_subject.max' => 'Subjek email maksimal 200 karakter.',
+            'email_message.max' => 'Pesan email maksimal 3.000 karakter.',
         ];
     }
 }

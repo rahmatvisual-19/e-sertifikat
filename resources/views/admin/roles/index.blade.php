@@ -141,7 +141,14 @@
                                             : "Hapus role {$role->name}?";
                                     @endphp
                                     <tr class="hover:bg-slate-50">
-                                        <td class="px-5 py-3.5 font-medium text-slate-900">{{ $role->name }}</td>
+                                        <td class="px-5 py-3.5 font-medium text-slate-900">
+                                            <div>{{ $role->name }}</div>
+                                            @if (filled($role->email_message) || filled($role->email_subject))
+                                                <span class="mt-0.5 inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                                                    Pesan email kustom
+                                                </span>
+                                            @endif
+                                        </td>
                                         <td class="px-5 py-3.5 font-mono text-xs text-slate-700">{{ $role->code_prefix }}</td>
                                         <td class="px-5 py-3.5 text-slate-700">
                                             @if ($role->certificateTemplate)
