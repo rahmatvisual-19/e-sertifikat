@@ -18,16 +18,6 @@
                 </span>
                 <span class="tracking-tight">{{ config('app.name', 'Sistem E-Sertifikat') }}</span>
             </a>
-
-            @auth
-                <a href="{{ route('admin.dashboard') }}" class="text-sm font-medium text-slate-600 hover:text-slate-900">
-                    Panel Admin &rarr;
-                </a>
-            @else
-                <a href="{{ route('login') }}" class="text-sm font-medium text-slate-500 hover:text-slate-900">
-                    Login Admin
-                </a>
-            @endauth
         </div>
     </header>
 
